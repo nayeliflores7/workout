@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Programa de Entrenamiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text-muted: #888;
+    --text-dim: #555;
+    --accent: #c8f135;
+    --accent-dim: rgba(200,241,53,0.12);
+    --accent-dark: #a8cc20;
+    --upper: #f0e0b0;
+    --upper-bg: rgba(240,224,176,0.08);
+    --lower: #a0d4f0;
+    --lower-bg: rgba(160,212,240,0.08);
+    --str: #f5a623;
+    --hyp: #c8f135;
+    --pump: #d4a0f0;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    padding: 60px 24px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    z-index: 1;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 96px);
+    letter-spacing: 0.02em;
+    line-height: 0.9;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  h1 span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    padding: 6px 14px;
+    border-radius: 99px;
+  }
+
+  .meta-chip svg { opacity: 0.6; flex-shrink: 0; }
+
+  /* WEEK STRIP */
+  .week-strip {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .day-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .day-btn:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+  .day-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .day-btn .db-weekday {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .day-btn.active .db-weekday { color: var(--accent-dark); }
+
+  .day-btn .db-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+
+  .day-btn.active .db-name { color: var(--accent); }
+
+  .day-btn .db-focus {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  .day-type-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .day-btn.active .day-type-bar { opacity: 1; }
+  .upper-bar { background: var(--upper); }
+  .lower-bar { background: var(--lower); }
+
+  /* LEGEND */
+  .legend-strip {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto 32px;
+    padding: 0 24px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* MAIN CONTENT */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .workout-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .wh-left {}
+
+  .session-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+
+  .badge-upper { background: var(--upper-bg); color: var(--upper); border: 1px solid rgba(240,224,176,0.2); }
+  .badge-lower { background: var(--lower-bg); color: var(--lower); border: 1px solid rgba(160,212,240,0.2); }
+
+  .session-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .session-tip {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+    max-width: 500px;
+  }
+
+  .duration-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+
+  /* EXERCISE TABLE */
+  .ex-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .ex-table thead tr {
+    background: var(--surface2);
+  }
+
+  .ex-table th {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 12px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ex-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .ex-table tr:last-child td { border-bottom: none; }
+
+  .ex-table tbody tr {
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+
+  .ex-table tbody tr:nth-child(even) { background: #141414; }
+  .ex-table tbody tr:hover { background: var(--surface2); }
+
+  .ex-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--text-dim);
+    width: 36px;
+    text-align: center;
+    user-select: none;
+  }
+
+  .ex-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .ex-muscle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .ex-sets {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .type-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .pill-str { background: rgba(245,166,35,0.12); color: var(--str); border: 1px solid rgba(245,166,35,0.25); }
+  .pill-hyp { background: rgba(200,241,53,0.1); color: var(--hyp); border: 1px solid rgba(200,241,53,0.2); }
+  .pill-pump { background: rgba(212,160,240,0.1); color: var(--pump); border: 1px solid rgba(212,160,240,0.2); }
+
+  /* TIPS SECTION */
+  .tip-section {
+    margin-top: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .tip-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .tip-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 4px;
+  }
+
+  .tip-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* REST DAYS STRIP */
+  .rest-strip {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 28px 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* FADE IN ANIMATION */
+  .fade-in {
+    animation: fadeUp 0.3s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .week-strip { grid-template-columns: repeat(2, 1fr); }
+    .ex-table th:nth-child(1), .ex-table td:nth-child(1) { display: none; }
+    .ex-table th:nth-child(4), .ex-table td:nth-child(4) { display: none; }
+    header { padding: 40px 20px 24px; }
+  }
+
+  @media (max-width: 400px) {
+    .week-strip { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .day-btn { padding: 14px 12px; }
+    .db-name { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Programa de Entrenamiento · Hipertrofia</div>
+  <h1>Upper<span>/ Lower</span></h1>
+  <div class="header-meta">
+    <div class="meta-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      4 días / semana
+    </div>
+    <div class="meta-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      Frecuencia 2× por músculo
+    </div>
+    <div class="meta-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Nivel avanzado
+    </div>
+    <div class="meta-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Entrenamiento en casa
+    </div>
+  </div>
+</header>
+
+<div class="week-strip" id="weekStrip">
+  <button class="day-btn active" onclick="showDay(0)" id="btn0">
+    <div class="db-weekday">Lunes</div>
+    <div class="db-name">Upper A</div>
+    <div class="db-focus">Pecho · Hombros · Bíceps</div>
+    <div class="day-type-bar upper-bar"></div>
+  </button>
+  <button class="day-btn" onclick="showDay(1)" id="btn1">
+    <div class="db-weekday">Martes</div>
+    <div class="db-name">Lower A</div>
+    <div class="db-focus">Cuádriceps · Glúteo</div>
+    <div class="day-type-bar lower-bar"></div>
+  </button>
+  <button class="day-btn" onclick="showDay(2)" id="btn2">
+    <div class="db-weekday">Jueves</div>
+    <div class="db-name">Upper B</div>
+    <div class="db-focus">Espalda · Tríceps · Hombros</div>
+    <div class="day-type-bar upper-bar"></div>
+  </button>
+  <button class="day-btn" onclick="showDay(3)" id="btn3">
+    <div class="db-weekday">Viernes</div>
+    <div class="db-name">Lower B</div>
+    <div class="db-focus">Femorales · Glúteo</div>
+    <div class="day-type-bar lower-bar"></div>
+  </button>
+</div>
+
+<div class="legend-strip">
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--str)"></div>
+    Fuerza · 4–6 reps
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--hyp)"></div>
+    Hipertrofia · 8–12 reps
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--pump)"></div>
+    Pump · 15–20 reps
+  </div>
+</div>
+
+<main id="mainContent"></main>
+
+<footer>
+  Programa Upper / Lower · Hipertrofia · Entrenamiento en casa &nbsp;·&nbsp; Frecuencia 2× por grupo muscular
+</footer>
+
+<script>
+const days = [
+  {
+    badge: 'upper',
+    badgeLabel: 'Tren Superior A',
+    title: 'Pecho & Hombros (empuje) + Bíceps',
+    duration: '70–80 min',
+    tip: 'Prioriza el press en Smith cuando estés fresco. Descansa 2–3 min en compuestos, 60–90 s en aislamiento.',
+    exercises: [
+      { name: 'Press en Smith inclinado', muscle: 'Pecho superior', sets: '4 × 5–6', type: 'str' },
+      { name: 'Press con mancuernas plano', muscle: 'Pecho · Anterior deltoides', sets: '4 × 8–10', type: 'hyp' },
+      { name: 'Press militar mancuernas sentado', muscle: 'Deltoides anterior y medial', sets: '4 × 8–10', type: 'hyp' },
+      { name: 'Aperturas con mancuernas en banco plano', muscle: 'Pecho · Estiramiento máximo', sets: '3 × 12–15', type: 'hyp' },
+      { name: 'Elevaciones laterales mancuernas', muscle: 'Deltoides medial', sets: '4 × 15–20', type: 'pump' },
+      { name: 'Curl en polea baja (agarre supino)', muscle: 'Bíceps largo', sets: '3 × 10–12', type: 'hyp' },
+      { name: 'Curl martillo mancuernas', muscle: 'Bíceps corto · Braquial', sets: '3 × 12–15', type: 'hyp' },
+    ]
+  },
+  {
+    badge: 'lower',
+    badgeLabel: 'Tren Inferior A',
+    title: 'Cuádriceps dominant + Glúteo',
+    duration: '65–75 min',
+    tip: 'El hack squat en Smith con pies adelantados es el mejor sustituto de la prensa para activación de cuádriceps. Mantén la columna neutra.',
+    exercises: [
+      { name: 'Sentadilla en Smith (barra alta)', muscle: 'Cuádriceps · Glúteo', sets: '4 × 5–6', type: 'str' },
+      { name: 'Hack squat en Smith', muscle: 'Cuádriceps · Glúteo medio', sets: '4 × 8–12', type: 'hyp' },
+      { name: 'Zancada búlgara mancuernas', muscle: 'Cuádriceps · Glúteo · Equilibrio', sets: '3 × 10–12 c/u', type: 'hyp' },
+      { name: 'Hip thrust en banco (barra)', muscle: 'Glúteo mayor', sets: '4 × 10–12', type: 'hyp' },
+      { name: 'Extensión de cuádriceps (banco)', muscle: 'Cuádriceps aislado', sets: '3 × 15–20', type: 'pump' },
+      { name: 'Elevación de pantorrilla de pie (Smith)', muscle: 'Gastrocnemio', sets: '4 × 15–20', type: 'pump' },
+    ]
+  },
+  {
+    badge: 'upper',
+    badgeLabel: 'Tren Superior B',
+    title: 'Espalda (tirón) + Tríceps & Hombros',
+    duration: '70–80 min',
+    tip: 'En el remo invertido en Smith, más horizontal = más difícil. En polea alta, enfócate en llevar los codos hacia las caderas, no en tirar con brazos.',
+    exercises: [
+      { name: 'Remo invertido en Smith', muscle: 'Dorsal · Romboides · Trapecios', sets: '4 × 5–6', type: 'str' },
+      { name: 'Jalón en polea alta agarre ancho (pronado)', muscle: 'Dorsal · Bíceps', sets: '4 × 8–12', type: 'hyp' },
+      { name: 'Jalón en polea alta agarre neutro', muscle: 'Dorsal · Redondo mayor', sets: '4 × 10–12', type: 'hyp' },
+      { name: 'Remo en polea baja agarre cerrado', muscle: 'Dorsal medio · Romboides', sets: '3 × 12–15', type: 'hyp' },
+      { name: 'Face pull en polea alta', muscle: 'Deltoides posterior · Manguito', sets: '3 × 15–20', type: 'pump' },
+      { name: 'Extensión de tríceps en polea alta (cuerda)', muscle: 'Tríceps (todas las cabezas)', sets: '3 × 12–15', type: 'hyp' },
+      { name: 'Press francés mancuernas', muscle: 'Tríceps cabeza larga', sets: '3 × 10–12', type: 'hyp' },
+    ]
+  },
+  {
+    badge: 'lower',
+    badgeLabel: 'Tren Inferior B',
+    title: 'Femorales dominant + Glúteo & Pantorrilla',
+    duration: '65–75 min',
+    tip: 'El peso muerto rumano es el rey del femoral. Mantén la columna neutra y enfócate en el estiramiento en la bajada. No bloquees rodillas.',
+    exercises: [
+      { name: 'Peso muerto rumano (barra)', muscle: 'Femoral · Glúteo · Erector', sets: '4 × 6–8', type: 'str' },
+      { name: 'Curl femoral acostado (banco)', muscle: 'Femoral bíceps', sets: '4 × 10–12', type: 'hyp' },
+      { name: 'Hip thrust mancuerna unilateral', muscle: 'Glúteo mayor · Abductores', sets: '3 × 12–15 c/u', type: 'hyp' },
+      { name: 'Sentadilla sumo mancuerna (goblet)', muscle: 'Aductores · Glúteo · Cuádriceps', sets: '3 × 12–15', type: 'hyp' },
+      { name: 'Curl femoral de pie en polea baja (tobillera)', muscle: 'Femoral en estiramiento', sets: '3 × 15–20', type: 'pump' },
+      { name: 'Elevación de pantorrilla sentado', muscle: 'Sóleo', sets: '4 × 15–20', type: 'pump' },
+    ]
+  }
+];
+
+const typeConfig = {
+  str:  { label: 'Fuerza',      cssClass: 'pill-str' },
+  hyp:  { label: 'Hipertrofia', cssClass: 'pill-hyp' },
+  pump: { label: 'Pump',        cssClass: 'pill-pump' }
+};
+
+function showDay(idx) {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('btn' + i).classList.toggle('active', i === idx);
+  }
+  const d = days[idx];
+  const rows = d.exercises.map((e, i) => `
+    <tr>
+      <td><div class="ex-num">${String(i + 1).padStart(2, '0')}</div></td>
+      <td>
+        <div class="ex-name">${e.name}</div>
+        <div class="ex-muscle">${e.muscle}</div>
+      </td>
+      <td><div class="ex-sets">${e.sets}</div></td>
+      <td><span class="type-pill ${typeConfig[e.type].cssClass}">${typeConfig[e.type].label}</span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="fade-in">
+      <div class="workout-header">
+        <div class="wh-left">
+          <div class="session-badge badge-${d.badge}">${d.badgeLabel}</div>
+          <div class="session-title">${d.title}</div>
+        </div>
+        <div class="duration-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          ${d.duration}
+        </div>
+      </div>
+
+      <table class="ex-table">
+        <thead>
+          <tr>
+            <th style="width:48px">#</th>
+            <th>Ejercicio</th>
+            <th style="width:160px">Series × Reps</th>
+            <th style="width:140px">Tipo</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+
+      <div class="tip-section">
+        <div class="tip-icon">💡</div>
+        <div>
+          <div class="tip-label">Nota del entrenamiento</div>
+          <div class="tip-text">${d.tip}</div>
+        </div>
+      </div>
+
+      <div class="rest-strip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M9 9h1l2 5 2-5h1"/></svg>
+        <span><strong style="color:var(--text)">Descanso entre series:</strong> 2–3 min en ejercicios compuestos (fuerza) · 60–90 s en ejercicios de aislamiento</span>
+      </div>
+    </div>
+  `;
+}
+
+showDay(0);
+</script>
+</body>
+</html>
