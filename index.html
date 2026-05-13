@@ -381,6 +381,48 @@
   .cat-compound { background: rgba(160,212,240,0.1); color: #a0d4f0; border: 1px solid rgba(160,212,240,0.2); }
   .cat-isolation { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border2); }
 
+  /* PAIRING GROUPS */
+  .pair-group {
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .pair-group:last-child { margin-bottom: 0; }
+
+  .pair-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .pair-header-solo  { background: rgba(255,255,255,0.03); }
+  .pair-header-super { background: rgba(99,220,160,0.07); }
+
+  .pair-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .pb-solo  { background: rgba(255,255,255,0.05); color: #777; border: 1px solid rgba(255,255,255,0.1); }
+  .pb-super { background: rgba(99,220,160,0.12);  color: #63dca0; border: 1px solid rgba(99,220,160,0.28); }
+
+  .pair-reason { font-size: 11px; color: var(--text-dim); font-style: italic; }
+
+  .pair-group .ex-table { border: none; border-radius: 0; }
+  .pair-group .ex-table tr:last-child td { border-bottom: none; }
+  .pair-group .ex-cards { gap: 0; }
+  .pair-group .ex-card  { border: none; border-radius: 0; border-bottom: 1px solid var(--border); }
+  .pair-group .ex-card:last-child { border-bottom: none; }
+
   /* TIPS SECTION */
   .tip-section {
     margin-top: 32px;
@@ -487,6 +529,9 @@
     margin-right: 4px;
   }
 
+  .desktop-groups { display: block; }
+  .mobile-groups  { display: none; }
+
   /* RESPONSIVE */
   @media (max-width: 640px) {
     .week-strip { grid-template-columns: repeat(2, 1fr); }
@@ -495,6 +540,8 @@
     main { padding: 0 16px 60px; }
     .ex-table { display: none; }
     .ex-cards { display: flex; }
+    .desktop-groups { display: none; }
+    .mobile-groups  { display: block; }
     .session-title { font-size: 22px; }
     .workout-header { margin-bottom: 20px; }
     .tip-section { margin-top: 20px; }
@@ -581,6 +628,14 @@
     <div class="legend-dot" style="background:#555"></div>
     Aislamiento · músculo específico · 60–90 s descanso
   </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#63dca0"></div>
+    Superserie · alternar sin descanso entre ejercicios
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#444"></div>
+    Individual · completar todas las series antes de continuar
+  </div>
 </div>
 
 <main id="mainContent"></main>
@@ -592,65 +647,157 @@
 <script>
 const days = [
   {
-    badge: 'upper',
-    badgeLabel: 'Tren Superior A',
+    badge: 'upper', badgeLabel: 'Tren Superior A',
     title: 'Pecho & Hombros (empuje) + Bíceps',
     duration: '70–80 min',
     tip: 'Prioriza el press en Smith cuando estés fresco. Descansa 2–3 min en compuestos, 60–90 s en aislamiento.',
-    exercises: [
-      { name: 'Press en Smith inclinado', muscle: 'Pecho superior', sets: '4 × 5–6', type: 'str', compound: true },
-      { name: 'Press con mancuernas plano', muscle: 'Pecho · Anterior deltoides', sets: '4 × 8–10', type: 'hyp', compound: true },
-      { name: 'Press militar mancuernas sentado', muscle: 'Deltoides anterior y medial', sets: '4 × 8–10', type: 'hyp', compound: true },
-      { name: 'Aperturas con mancuernas en banco plano', muscle: 'Pecho · Estiramiento máximo', sets: '3 × 12–15', type: 'hyp', compound: false },
-      { name: 'Elevaciones laterales mancuernas', muscle: 'Deltoides medial', sets: '4 × 15–20', type: 'pump', compound: false },
-      { name: 'Curl en polea baja (agarre supino)', muscle: 'Bíceps largo', sets: '3 × 10–12', type: 'hyp', compound: false },
-      { name: 'Curl martillo mancuernas', muscle: 'Bíceps corto · Braquial', sets: '3 × 12–15', type: 'hyp', compound: false },
+    groups: [
+      {
+        mode: 'super',
+        reason: 'Equipamiento distinto — Smith se libera entre sets',
+        exercises: [
+          { name: 'Press en Smith inclinado',   muscle: 'Pecho superior',             sets: '4 × 5–6',   type: 'str', compound: true },
+          { name: 'Press con mancuernas plano', muscle: 'Pecho · Anterior deltoides',  sets: '4 × 8–10',  type: 'hyp', compound: true },
+        ]
+      },
+      {
+        mode: 'solo',
+        reason: 'Mismo banco y mancuernas — completar series antes de pasar',
+        exercises: [
+          { name: 'Press militar mancuernas sentado',       muscle: 'Deltoides anterior y medial', sets: '4 × 8–10',  type: 'hyp', compound: true },
+          { name: 'Aperturas con mancuernas en banco plano',muscle: 'Pecho · Estiramiento máximo', sets: '3 × 12–15', type: 'hyp', compound: false },
+        ]
+      },
+      {
+        mode: 'solo',
+        reason: 'Mancuernas ligeras — completar series antes de continuar',
+        exercises: [
+          { name: 'Elevaciones laterales mancuernas', muscle: 'Deltoides medial',      sets: '4 × 15–20', type: 'pump', compound: false },
+        ]
+      },
+      {
+        mode: 'super',
+        reason: 'Polea vs mancuernas — equipamiento diferente, se pueden alternar',
+        exercises: [
+          { name: 'Curl en polea baja (agarre supino)', muscle: 'Bíceps largo',              sets: '3 × 10–12', type: 'hyp', compound: false },
+          { name: 'Curl martillo mancuernas',           muscle: 'Bíceps corto · Braquial',   sets: '3 × 12–15', type: 'hyp', compound: false },
+        ]
+      },
     ]
   },
   {
-    badge: 'lower',
-    badgeLabel: 'Tren Inferior A',
+    badge: 'lower', badgeLabel: 'Tren Inferior A',
     title: 'Cuádriceps dominant + Glúteo',
     duration: '65–75 min',
     tip: 'El hack squat en Smith con pies adelantados es el mejor sustituto de la prensa para activación de cuádriceps. Mantén la columna neutra.',
-    exercises: [
-      { name: 'Sentadilla en Smith (barra alta)', muscle: 'Cuádriceps · Glúteo', sets: '4 × 5–6', type: 'str', compound: true },
-      { name: 'Hack squat en Smith', muscle: 'Cuádriceps · Glúteo medio', sets: '4 × 8–12', type: 'hyp', compound: true },
-      { name: 'Zancada búlgara mancuernas', muscle: 'Cuádriceps · Glúteo · Equilibrio', sets: '3 × 10–12 c/u', type: 'hyp', compound: true },
-      { name: 'Hip thrust en banco (barra)', muscle: 'Glúteo mayor', sets: '4 × 10–12', type: 'hyp', compound: true },
-      { name: 'Extensión de cuádriceps (banco)', muscle: 'Cuádriceps aislado', sets: '3 × 15–20', type: 'pump', compound: false },
-      { name: 'Elevación de pantorrilla de pie (Smith)', muscle: 'Gastrocnemio', sets: '4 × 15–20', type: 'pump', compound: false },
+    groups: [
+      {
+        mode: 'solo',
+        reason: 'Misma máquina Smith — requiere cambio de peso entre ejercicios',
+        exercises: [
+          { name: 'Sentadilla en Smith (barra alta)', muscle: 'Cuádriceps · Glúteo',        sets: '4 × 5–6',   type: 'str', compound: true },
+          { name: 'Hack squat en Smith',              muscle: 'Cuádriceps · Glúteo medio',  sets: '4 × 8–12',  type: 'hyp', compound: true },
+        ]
+      },
+      {
+        mode: 'super',
+        reason: 'Mancuernas vs barra/banco hip thrust — equipamiento diferente',
+        exercises: [
+          { name: 'Zancada búlgara mancuernas',  muscle: 'Cuádriceps · Glúteo · Equilibrio', sets: '3 × 10–12 c/u', type: 'hyp', compound: true },
+          { name: 'Hip thrust en banco (barra)', muscle: 'Glúteo mayor',                     sets: '4 × 10–12',     type: 'hyp', compound: true },
+        ]
+      },
+      {
+        mode: 'solo',
+        reason: 'Banco extensión — completar todas las series antes de continuar',
+        exercises: [
+          { name: 'Extensión de cuádriceps (banco)', muscle: 'Cuádriceps aislado', sets: '3 × 15–20', type: 'pump', compound: false },
+        ]
+      },
+      {
+        mode: 'solo',
+        reason: 'Smith ocupada — necesita configuración específica para pantorrilla',
+        exercises: [
+          { name: 'Elevación de pantorrilla de pie (Smith)', muscle: 'Gastrocnemio', sets: '4 × 15–20', type: 'pump', compound: false },
+        ]
+      },
     ]
   },
   {
-    badge: 'upper',
-    badgeLabel: 'Tren Superior B',
+    badge: 'upper', badgeLabel: 'Tren Superior B',
     title: 'Espalda (tirón) + Tríceps & Hombros',
     duration: '70–80 min',
     tip: 'En el remo invertido en Smith, más horizontal = más difícil. En polea alta, enfócate en llevar los codos hacia las caderas, no en tirar con brazos.',
-    exercises: [
-      { name: 'Remo invertido en Smith', muscle: 'Dorsal · Romboides · Trapecios', sets: '4 × 5–6', type: 'str', compound: true },
-      { name: 'Jalón en polea alta agarre ancho (pronado)', muscle: 'Dorsal · Bíceps', sets: '4 × 8–12', type: 'hyp', compound: true },
-      { name: 'Jalón en polea alta agarre neutro', muscle: 'Dorsal · Redondo mayor', sets: '4 × 10–12', type: 'hyp', compound: true },
-      { name: 'Remo en polea baja agarre cerrado', muscle: 'Dorsal medio · Romboides', sets: '3 × 12–15', type: 'hyp', compound: true },
-      { name: 'Face pull en polea alta', muscle: 'Deltoides posterior · Manguito', sets: '3 × 15–20', type: 'pump', compound: false },
-      { name: 'Extensión de tríceps en polea alta (cuerda)', muscle: 'Tríceps (todas las cabezas)', sets: '3 × 12–15', type: 'hyp', compound: false },
-      { name: 'Press francés mancuernas', muscle: 'Tríceps cabeza larga', sets: '3 × 10–12', type: 'hyp', compound: false },
+    groups: [
+      {
+        mode: 'solo',
+        reason: 'Smith exclusiva para remo invertido — completar series sin interrupciones',
+        exercises: [
+          { name: 'Remo invertido en Smith', muscle: 'Dorsal · Romboides · Trapecios', sets: '4 × 5–6', type: 'str', compound: true },
+        ]
+      },
+      {
+        mode: 'solo',
+        reason: 'Misma polea alta — solo cambia el agarre, completar cada ejercicio por separado',
+        exercises: [
+          { name: 'Jalón en polea alta agarre ancho (pronado)', muscle: 'Dorsal · Bíceps',         sets: '4 × 8–12',  type: 'hyp', compound: true },
+          { name: 'Jalón en polea alta agarre neutro',          muscle: 'Dorsal · Redondo mayor',  sets: '4 × 10–12', type: 'hyp', compound: true },
+        ]
+      },
+      {
+        mode: 'super',
+        reason: 'Polea baja vs polea alta — poleas distintas, se pueden alternar',
+        exercises: [
+          { name: 'Remo en polea baja agarre cerrado', muscle: 'Dorsal medio · Romboides',       sets: '3 × 12–15', type: 'hyp', compound: true },
+          { name: 'Face pull en polea alta',           muscle: 'Deltoides posterior · Manguito', sets: '3 × 15–20', type: 'pump', compound: false },
+        ]
+      },
+      {
+        mode: 'super',
+        reason: 'Polea vs mancuernas — equipamiento diferente, ideal para superserie de tríceps',
+        exercises: [
+          { name: 'Extensión de tríceps en polea alta (cuerda)', muscle: 'Tríceps (todas las cabezas)', sets: '3 × 12–15', type: 'hyp', compound: false },
+          { name: 'Press francés mancuernas',                    muscle: 'Tríceps cabeza larga',        sets: '3 × 10–12', type: 'hyp', compound: false },
+        ]
+      },
     ]
   },
   {
-    badge: 'lower',
-    badgeLabel: 'Tren Inferior B',
+    badge: 'lower', badgeLabel: 'Tren Inferior B',
     title: 'Femorales dominant + Glúteo & Pantorrilla',
     duration: '65–75 min',
     tip: 'El peso muerto rumano es el rey del femoral. Mantén la columna neutra y enfócate en el estiramiento en la bajada. No bloquees rodillas.',
-    exercises: [
-      { name: 'Peso muerto rumano (barra)', muscle: 'Femoral · Glúteo · Erector', sets: '4 × 6–8', type: 'str', compound: true },
-      { name: 'Curl femoral acostado (banco)', muscle: 'Femoral bíceps', sets: '4 × 10–12', type: 'hyp', compound: false },
-      { name: 'Hip thrust mancuerna unilateral', muscle: 'Glúteo mayor · Abductores', sets: '3 × 12–15 c/u', type: 'hyp', compound: true },
-      { name: 'Sentadilla sumo mancuerna (goblet)', muscle: 'Aductores · Glúteo · Cuádriceps', sets: '3 × 12–15', type: 'hyp', compound: true },
-      { name: 'Curl femoral de pie en polea baja (tobillera)', muscle: 'Femoral en estiramiento', sets: '3 × 15–20', type: 'pump', compound: false },
-      { name: 'Elevación de pantorrilla sentado', muscle: 'Sóleo', sets: '4 × 15–20', type: 'pump', compound: false },
+    groups: [
+      {
+        mode: 'solo',
+        reason: 'Movimiento técnico pesado — requiere concentración total, sin alternancia',
+        exercises: [
+          { name: 'Peso muerto rumano (barra)', muscle: 'Femoral · Glúteo · Erector', sets: '4 × 6–8', type: 'str', compound: true },
+        ]
+      },
+      {
+        mode: 'solo',
+        reason: 'Mismo banco — banco femoral y hip thrust requieren reconfiguración',
+        exercises: [
+          { name: 'Curl femoral acostado (banco)',     muscle: 'Femoral bíceps',             sets: '4 × 10–12',     type: 'hyp', compound: false },
+          { name: 'Hip thrust mancuerna unilateral',   muscle: 'Glúteo mayor · Abductores',  sets: '3 × 12–15 c/u', type: 'hyp', compound: true },
+        ]
+      },
+      {
+        mode: 'super',
+        reason: 'Mancuerna vs polea — equipamiento diferente, excelente superserie de femorales',
+        exercises: [
+          { name: 'Sentadilla sumo mancuerna (goblet)',             muscle: 'Aductores · Glúteo · Cuádriceps', sets: '3 × 12–15', type: 'hyp', compound: true },
+          { name: 'Curl femoral de pie en polea baja (tobillera)', muscle: 'Femoral en estiramiento',          sets: '3 × 15–20', type: 'pump', compound: false },
+        ]
+      },
+      {
+        mode: 'solo',
+        reason: 'Banco de pantorrilla sentado — completar series como finalizador',
+        exercises: [
+          { name: 'Elevación de pantorrilla sentado', muscle: 'Sóleo', sets: '4 × 15–20', type: 'pump', compound: false },
+        ]
+      },
     ]
   }
 ];
@@ -661,29 +808,52 @@ const typeConfig = {
   pump: { label: 'Pump',        cssClass: 'pill-pump' }
 };
 
-function showDay(idx) {
-  for (let i = 0; i < 4; i++) {
-    document.getElementById('btn' + i).classList.toggle('active', i === idx);
-  }
-  const d = days[idx];
+let exCounter = 0;
 
-  const rows = d.exercises.map((e, i) => `
-    <tr>
-      <td><div class="ex-num">${String(i + 1).padStart(2, '0')}</div></td>
-      <td>
-        <div class="ex-name">${e.name}</div>
-        <div class="ex-muscle">${e.muscle}</div>
-      </td>
+function renderGroupDesktop(g) {
+  const isSolo = g.mode === 'solo' || g.exercises.length === 1;
+  const headerClass = isSolo ? 'pair-header-solo' : 'pair-header-super';
+  const badgeClass  = isSolo ? 'pb-solo' : 'pb-super';
+  const badgeIcon   = isSolo ? '◆' : '⇄';
+  const badgeText   = isSolo ? 'Individual' : 'Superserie';
+
+  const rows = g.exercises.map(e => {
+    exCounter++;
+    const n = String(exCounter).padStart(2,'0');
+    return `<tr>
+      <td><div class="ex-num">${n}</div></td>
+      <td><div class="ex-name">${e.name}</div><div class="ex-muscle">${e.muscle}</div></td>
       <td><div class="ex-sets">${e.sets}</div></td>
       <td><span class="cat-pill ${e.compound ? 'cat-compound' : 'cat-isolation'}">${e.compound ? 'Compuesto' : 'Aislamiento'}</span></td>
       <td><span class="type-pill ${typeConfig[e.type].cssClass}">${typeConfig[e.type].label}</span></td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
 
-  const cards = d.exercises.map((e, i) => `
-    <div class="ex-card">
+  return `
+    <div class="pair-group">
+      <div class="pair-header ${headerClass}">
+        <span class="pair-badge ${badgeClass}">${badgeIcon} ${badgeText}</span>
+        <span class="pair-reason">${g.reason}</span>
+      </div>
+      <table class="ex-table">
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderGroupMobile(g) {
+  const isSolo = g.mode === 'solo' || g.exercises.length === 1;
+  const headerClass = isSolo ? 'pair-header-solo' : 'pair-header-super';
+  const badgeClass  = isSolo ? 'pb-solo' : 'pb-super';
+  const badgeIcon   = isSolo ? '◆' : '⇄';
+  const badgeText   = isSolo ? 'Individual' : 'Superserie';
+
+  const cards = g.exercises.map(e => {
+    exCounter++;
+    const n = String(exCounter).padStart(2,'0');
+    return `<div class="ex-card">
       <div class="ex-card-top">
-        <div class="ex-card-num">${String(i + 1).padStart(2, '0')}</div>
+        <div class="ex-card-num">${n}</div>
         <div class="ex-card-info">
           <div class="ex-card-name">${e.name}</div>
           <div class="ex-card-muscle">${e.muscle}</div>
@@ -694,8 +864,30 @@ function showDay(idx) {
         <span class="cat-pill ${e.compound ? 'cat-compound' : 'cat-isolation'}">${e.compound ? 'Compuesto' : 'Aislamiento'}</span>
         <span class="type-pill ${typeConfig[e.type].cssClass}">${typeConfig[e.type].label}</span>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="pair-group">
+      <div class="pair-header ${headerClass}">
+        <span class="pair-badge ${badgeClass}">${badgeIcon} ${badgeText}</span>
+        <span class="pair-reason">${g.reason}</span>
+      </div>
+      <div class="ex-cards">${cards}</div>
+    </div>`;
+}
+
+function showDay(idx) {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('btn' + i).classList.toggle('active', i === idx);
+  }
+  const d = days[idx];
+
+  exCounter = 0;
+  const desktopGroups = d.groups.map(renderGroupDesktop).join('');
+
+  exCounter = 0;
+  const mobileGroups = d.groups.map(renderGroupMobile).join('');
 
   document.getElementById('mainContent').innerHTML = `
     <div class="fade-in">
@@ -710,20 +902,20 @@ function showDay(idx) {
         </div>
       </div>
 
-      <table class="ex-table">
-        <thead>
-          <tr>
+      <div class="desktop-groups">
+        <table class="ex-table" style="margin-bottom:12px">
+          <thead><tr>
             <th style="width:48px">#</th>
             <th>Ejercicio</th>
             <th style="width:130px">Series × Reps</th>
             <th style="width:120px">Categoría</th>
             <th style="width:130px">Intensidad</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
+          </tr></thead>
+        </table>
+        ${desktopGroups}
+      </div>
 
-      <div class="ex-cards">${cards}</div>
+      <div class="mobile-groups">${mobileGroups}</div>
 
       <div class="tip-section">
         <div class="tip-icon">💡</div>
@@ -735,7 +927,7 @@ function showDay(idx) {
 
       <div class="rest-strip">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M9 9h1l2 5 2-5h1"/></svg>
-        <span><strong style="color:var(--text)">Descanso:</strong> 2–3 min compuestos · 60–90 s aislamiento</span>
+        <span><strong style="color:var(--text)">Descanso:</strong> 2–3 min compuestos · 60–90 s aislamiento · En superserie: descansa al terminar ambos ejercicios</span>
       </div>
     </div>
   `;
