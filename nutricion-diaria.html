@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi plan nutricional</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE9;
+    --border: rgba(0,0,0,0.08);
+    --text: #1A1917;
+    --text-muted: #7A7870;
+    --text-hint: #ABA9A2;
+    --protein: #2A6DD9;
+    --carbs: #6B5EA8;
+    --fat: #C4812A;
+    --accent: #2A6DD9;
+    --green: #2E7D5E;
+    --green-bg: #EAF4EF;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 28px 24px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* DAY SELECTOR */
+  .day-selector {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .day-selector::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+  .day-btn .day-icon { font-size: 18px; }
+  .day-btn .day-name { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .day-btn .day-kcal { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text); }
+  .day-btn.active {
+    background: var(--text);
+    border-color: var(--text);
+  }
+  .day-btn.active .day-name, .day-btn.active .day-kcal { color: #fff; }
+
+  /* MAIN */
+  main { padding: 20px 24px; max-width: 600px; margin: 0 auto; }
+
+  /* CALORIE RING */
+  .calorie-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border: 1px solid var(--border);
+  }
+  .ring-wrap { position: relative; flex-shrink: 0; }
+  .ring-wrap svg { display: block; }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-kcal { font-family: 'DM Mono', monospace; font-size: 24px; font-weight: 500; color: var(--text); line-height: 1; }
+  .ring-label { font-size: 10px; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .calorie-info { flex: 1; }
+  .calorie-day-name { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .calorie-day-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+  .tdee-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface2); border-radius: var(--radius-sm); }
+  .tdee-row .label { font-size: 12px; color: var(--text-muted); }
+  .tdee-row .val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+  .deficit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-bg);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  /* MACROS */
+  .macros-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-hint);
+    margin-bottom: 16px;
+  }
+  .macro-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .macro-row:last-child { margin-bottom: 0; }
+  .macro-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .macro-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .macro-track { flex: 2; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .macro-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+  .macro-nums { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text-muted); text-align: right; flex-shrink: 0; min-width: 80px; }
+  .macro-nums span { color: var(--text); font-weight: 500; }
+
+  /* COMIDAS */
+  .meals-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .meal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .meal-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .meal-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-bottom: 3px;
+  }
+  .meal-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .meal-detail { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .meal-kcal {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    flex-shrink: 0;
+    margin-left: 12px;
+    margin-top: 2px;
+  }
+  .meal-protein-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(42,109,217,0.1);
+    color: var(--protein);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-top: 4px;
+  }
+
+  /* TIPS */
+  .tips-card {
+    background: var(--text);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .tips-card .section-label { color: rgba(255,255,255,0.4); margin-bottom: 12px; }
+  .tip-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.5;
+  }
+  .tip-item:last-child { margin-bottom: 0; }
+  .tip-dot { color: rgba(255,255,255,0.3); flex-shrink: 0; margin-top: 1px; }
+
+  /* WEEKLY SUMMARY */
+  .weekly-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    border: 1px solid var(--border);
+  }
+  .weekly-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .weekly-row:last-child { border-bottom: none; }
+  .weekly-day { color: var(--text-muted); }
+  .weekly-type { font-weight: 500; }
+  .weekly-kcal { font-family: 'DM Mono', monospace; font-size: 13px; }
+  .badge-sm {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .badge-active { background: rgba(42,109,217,0.1); color: var(--protein); }
+  .badge-rest { background: var(--surface2); color: var(--text-muted); }
+
+  @media (max-width: 480px) {
+    main { padding: 16px; }
+    .calorie-card { flex-direction: column; text-align: center; }
+    .tdee-row { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Plan nutricional personalizado</div>
+  <div class="header-title">Hola, aquí está tu meta de hoy 👋</div>
+  <div class="header-sub">32 años · 62 kg · 156 cm · objetivo: −0.6 kg/semana</div>
+</header>
+
+<div class="day-selector" id="daySelector">
+  <button class="day-btn active" onclick="setDay(0)">
+    <span class="day-icon">🏋️🚶‍♀️</span>
+    <span class="day-name">Pesas+Caminata</span>
+    <span class="day-kcal">1,730 kcal</span>
+  </button>
+  <button class="day-btn" onclick="setDay(1)">
+    <span class="day-icon">🏋️</span>
+    <span class="day-name">Solo pesas</span>
+    <span class="day-kcal">1,480 kcal</span>
+  </button>
+  <button class="day-btn" onclick="setDay(2)">
+    <span class="day-icon">😴</span>
+    <span class="day-name">Descanso</span>
+    <span class="day-kcal">1,250 kcal</span>
+  </button>
+  <button class="day-btn" onclick="setDay(3)">
+    <span class="day-icon">📊</span>
+    <span class="day-name">Resumen semana</span>
+    <span class="day-kcal">ver todo</span>
+  </button>
+</div>
+
+<main id="mainContent"></main>
+
+<script>
+const DAYS = [
+  {
+    id: 0,
+    icon: '🏋️🚶‍♀️',
+    name: 'Pesas + caminata',
+    desc: 'Tu día más activo. Incluye 2h de caminata a 5 km/h además del entrenamiento de fuerza.',
+    kcal: 1730,
+    tdee: 2280,
+    deficit: 550,
+    protein: 112,
+    carbs: 175,
+    fat: 55,
+    ringColor: '#2A6DD9',
+    meals: [
+      { time: '07:00 am', name: 'Desayuno', detail: 'Avena 60g + proteína en polvo 1 scoop + fruta (plátano o manzana)', kcal: 400, protein: 30 },
+      { time: '10:00 am', name: 'Colación pre-entreno', detail: 'Pan integral 1 rebanada + mantequilla de maní 1 cda + café negro', kcal: 200, protein: 7 },
+      { time: '01:00 pm', name: 'Comida principal', detail: 'Pechuga de pollo 150g · arroz 120g cocido · verduras salteadas · aguacate ¼', kcal: 520, protein: 40 },
+      { time: '04:00 pm', name: 'Post-entreno', detail: 'Yogur griego sin grasa 200g + granola 30g', kcal: 250, protein: 20 },
+      { time: '07:30 pm', name: 'Cena', detail: 'Salmón o atún 130g · camote 100g · ensalada verde con limón', kcal: 360, protein: 15 },
+    ],
+    tips: [
+      'Come el pre-entreno 30–45 min antes de pesas para tener energía.',
+      'La caminata de 2h quema ~350 kcal extra: por eso puedes comer más hoy.',
+      'Hidrátate con al menos 2.5L de agua, especialmente durante la caminata.',
+    ]
+  },
+  {
+    id: 1,
+    icon: '🏋️',
+    name: 'Solo pesas',
+    desc: 'Día de entrenamiento de fuerza. Menos calorías que el día de caminata, pero carbohidratos adecuados para rendir en el gym.',
+    kcal: 1480,
+    tdee: 1980,
+    deficit: 500,
+    protein: 112,
+    carbs: 130,
+    fat: 50,
+    ringColor: '#6B5EA8',
+    meals: [
+      { time: '07:00 am', name: 'Desayuno', detail: 'Huevos revueltos 3 piezas + pan integral 1 rebanada + café negro', kcal: 350, protein: 26 },
+      { time: '10:00 am', name: 'Pre-entreno', detail: 'Manzana + cacahuates 20g', kcal: 170, protein: 5 },
+      { time: '01:00 pm', name: 'Comida principal', detail: 'Carne molida magra 150g · papa 100g · ensalada amplia con aceite de oliva 1 cda', kcal: 480, protein: 38 },
+      { time: '04:30 pm', name: 'Post-entreno', detail: 'Licuado: proteína en polvo 1 scoop + leche descremada 250ml + fruta', kcal: 250, protein: 28 },
+      { time: '07:30 pm', name: 'Cena', detail: 'Pechuga 120g al horno · brócoli al vapor · queso cottage 80g', kcal: 230, protein: 15 },
+    ],
+    tips: [
+      'Los carbohidratos en la comida pre-entreno (papa, pan) mejoran tu rendimiento en pesas.',
+      'Come la cena dentro de 2h después del entrenamiento para favorecer la recuperación muscular.',
+      'Si sientes mucha hambre, suma una ensalada grande de hojas verdes: pocas calorías, mucho volumen.',
+    ]
+  },
+  {
+    id: 2,
+    icon: '😴',
+    name: 'Día de descanso',
+    desc: 'Menos actividad = menos calorías, pero la proteína se mantiene igual. Es el día clave para la recuperación muscular.',
+    kcal: 1250,
+    tdee: 1700,
+    deficit: 450,
+    protein: 112,
+    carbs: 80,
+    fat: 48,
+    ringColor: '#C4812A',
+    meals: [
+      { time: '08:00 am', name: 'Desayuno', detail: 'Omelette 2 huevos + verduras + queso panela 40g + café', kcal: 300, protein: 28 },
+      { time: '11:00 am', name: 'Colación', detail: 'Yogur griego natural 150g + frutos rojos', kcal: 130, protein: 15 },
+      { time: '02:00 pm', name: 'Comida principal', detail: 'Atún en agua 120g · ensalada mixta grande · aguacate ¼ · limón y chile', kcal: 320, protein: 30 },
+      { time: '06:00 pm', name: 'Colación', detail: 'Queso cottage 100g + pepino y zanahoria', kcal: 120, protein: 14 },
+      { time: '08:00 pm', name: 'Cena ligera', detail: 'Sopa de verduras con pollo 200ml · 1 tostada integral', kcal: 180, protein: 15 },
+      { time: '09:30 pm', name: 'Opcional', detail: 'Leche descremada 200ml (si sientes hambre antes de dormir)', kcal: 70, protein: 7 },
+    ],
+    tips: [
+      'En días de descanso el cuerpo repara el músculo: la proteína alta es aún más importante.',
+      'Reduce carbohidratos procesados y azúcares, prioriza verduras y proteína de calidad.',
+      'Beber agua ayuda a controlar el hambre y favorece la recuperación.',
+    ]
+  }
+];
+
+const WEEKLY = [
+  { day: 'Lunes', type: 'Pesas + caminata', kcal: 1730, active: true },
+  { day: 'Martes', type: 'Solo pesas', kcal: 1480, active: true },
+  { day: 'Miércoles', type: 'Pesas + caminata', kcal: 1730, active: true },
+  { day: 'Jueves', type: 'Solo pesas', kcal: 1480, active: true },
+  { day: 'Viernes', type: 'Pesas + caminata', kcal: 1730, active: true },
+  { day: 'Sábado', type: 'Descanso', kcal: 1250, active: false },
+  { day: 'Domingo', type: 'Descanso', kcal: 1250, active: false },
+];
+
+let currentDay = 0;
+
+function setDay(i) {
+  currentDay = i;
+  document.querySelectorAll('.day-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  render();
+}
+
+function macroBar(grams, color, max) {
+  const pct = Math.min(100, Math.round(grams / max * 100));
+  return `<div class="macro-track"><div class="macro-fill" style="width:${pct}%;background:${color};"></div></div>`;
+}
+
+function ringPath(pct, r, cx, cy) {
+  const circ = 2 * Math.PI * r;
+  return `stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - pct / 100)}"`;
+}
+
+function render() {
+  const el = document.getElementById('mainContent');
+
+  if (currentDay === 3) {
+    const total = WEEKLY.reduce((s, d) => s + d.kcal, 0);
+    el.innerHTML = `
+      <div class="weekly-card" style="margin-bottom:16px;">
+        <div class="section-label">Resumen semanal</div>
+        ${WEEKLY.map(d => `
+          <div class="weekly-row">
+            <span class="weekly-day">${d.day}</span>
+            <span class="weekly-type">${d.type}</span>
+            <span class="weekly-kcal">${d.kcal.toLocaleString()} kcal</span>
+            <span class="badge-sm ${d.active ? 'badge-active' : 'badge-rest'}">${d.active ? 'activo' : 'descanso'}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="macros-card">
+        <div class="section-label">Totales de la semana</div>
+        <div class="macro-row">
+          <div class="macro-dot" style="background:var(--protein)"></div>
+          <div class="macro-name">Total calorías</div>
+          <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;">${total.toLocaleString()} kcal</div>
+        </div>
+        <div class="macro-row">
+          <div class="macro-dot" style="background:var(--green)"></div>
+          <div class="macro-name">Déficit semanal</div>
+          <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;">~3,600 kcal</div>
+        </div>
+        <div class="macro-row">
+          <div class="macro-dot" style="background:var(--carbs)"></div>
+          <div class="macro-name">Pérdida estimada</div>
+          <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;">~0.5 – 0.6 kg</div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const d = DAYS[currentDay];
+  const totalMacroKcal = d.protein * 4 + d.carbs * 4 + d.fat * 9;
+  const pPct = Math.round(d.protein * 4 / totalMacroKcal * 100);
+  const cPct = Math.round(d.carbs * 4 / totalMacroKcal * 100);
+  const fPct = 100 - pPct - cPct;
+  const r = 44, cx = 54, cy = 54;
+  const circ = 2 * Math.PI * r;
+  const ringOffset = circ * 0.08;
+
+  el.innerHTML = `
+    <div class="calorie-card">
+      <div class="ring-wrap">
+        <svg width="108" height="108" viewBox="0 0 108 108">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.ringColor}" stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${circ * 0.15}"
+            transform="rotate(-90 ${cx} ${cy})"
+            style="transition:stroke-dashoffset 0.5s ease;"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-kcal">${d.kcal.toLocaleString()}</div>
+          <div class="ring-label">kcal / día</div>
+        </div>
+      </div>
+      <div class="calorie-info">
+        <div class="calorie-day-name">${d.icon} ${d.name}</div>
+        <div class="calorie-day-desc">${d.desc}</div>
+        <div class="tdee-row">
+          <span class="label">Calorías quemadas (TDEE)</span>
+          <span class="val">${d.tdee.toLocaleString()} kcal</span>
+        </div>
+        <div class="deficit-pill">↓ Déficit de ${d.deficit} kcal</div>
+      </div>
+    </div>
+
+    <div class="macros-card">
+      <div class="section-label">Distribución de macros</div>
+      <div class="macro-row">
+        <div class="macro-dot" style="background:var(--protein)"></div>
+        <div class="macro-name">Proteína</div>
+        ${macroBar(d.protein, 'var(--protein)', 160)}
+        <div class="macro-nums"><span>${d.protein}g</span> · ${pPct}%</div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-dot" style="background:var(--carbs)"></div>
+        <div class="macro-name">Carbohidratos</div>
+        ${macroBar(d.carbs, 'var(--carbs)', 240)}
+        <div class="macro-nums"><span>${d.carbs}g</span> · ${cPct}%</div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-dot" style="background:var(--fat)"></div>
+        <div class="macro-name">Grasas</div>
+        ${macroBar(d.fat, 'var(--fat)', 100)}
+        <div class="macro-nums"><span>${d.fat}g</span> · ${fPct}%</div>
+      </div>
+    </div>
+
+    <div class="meals-card">
+      <div class="section-label">Distribución de comidas sugerida</div>
+      ${d.meals.map(m => `
+        <div class="meal-item">
+          <div>
+            <div class="meal-time">${m.time}</div>
+            <div class="meal-name">${m.name}</div>
+            <div class="meal-detail">${m.detail}</div>
+            <div class="meal-protein-badge">🥩 ${m.protein}g proteína</div>
+          </div>
+          <div class="meal-kcal">${m.kcal} kcal</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="tips-card">
+      <div class="section-label">Tips para hoy</div>
+      ${d.tips.map(t => `
+        <div class="tip-item">
+          <span class="tip-dot">›</span>
+          <span>${t}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
